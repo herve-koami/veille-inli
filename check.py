@@ -17,7 +17,10 @@ def check():
     for i, m in enumerate(matches):
         link = "https://www.inli.fr" + m.group(1)
         end = matches[i + 1].start() if i + 1 < len(matches) else len(html)
-        found = re.findall(r'(\d+)\s*pi(?:è|&egrave;|&#232;)ces', html[m.end():end])
+        seg = html[m.end():end]
+        found = re.findall(r'(\d+)\s*pi(?:è|&egrave;|&#232;)ces?\b', seg)
+        if not found and re.search(r'studio', seg, re.I):
+            found = ["1"]
         pieces[link] = max([pieces.get(link) or 0] + [int(n) for n in found]) or None
 
     current = set(pieces)
