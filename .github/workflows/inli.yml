@@ -25,9 +25,10 @@ jobs:
         run: |
           git config user.name bot
           git config user.email bot@users.noreply.github.com
-          git pull -q --rebase || true
           git add seen.txt
-          git diff --cached --quiet || (git commit -m "maj annonces" && git push)
+          git diff --cached --quiet || git commit -qm "maj annonces"
+          git pull -q --rebase -X theirs || true
+          git push || true
       - if: always()
         run: gh workflow run inli.yml --ref main
         env:
