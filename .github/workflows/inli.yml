@@ -8,6 +8,7 @@ on:
     paths: [check.py, .github/workflows/inli.yml]
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: veille
   cancel-in-progress: false
@@ -27,3 +28,7 @@ jobs:
           git pull -q --rebase || true
           git add seen.txt
           git diff --cached --quiet || (git commit -m "maj annonces" && git push)
+      - if: always()
+        run: gh workflow run inli.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
