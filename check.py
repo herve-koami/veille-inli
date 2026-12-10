@@ -1,4 +1,4 @@
-import os, re, time, urllib.request
+import os, re, subprocess, time, urllib.request
 
 URL = "https://www.inli.fr/locations/offres/paris-departement_d:75"
 SEEN = "seen.txt"
@@ -42,6 +42,11 @@ def check():
 
     with open(SEEN, "w") as f:
         f.write("\n".join(sorted(seen | current)))
+    if new and not first_run:
+        # Sauvegarde immédiate pour ne jamais renvoyer une annonce déjà notifiée
+        sh = lambda c: subprocess.run(c, shell=True)
+        sh('git config user.name bot && git config user.email bot@users.noreply.github.com')
+        sh('git add seen.txt && git commit -qm "maj annonces" && (git pull -q --rebase -X theirs; git push -q)')
     print({k: v for k, v in pieces.items()})
 
 
